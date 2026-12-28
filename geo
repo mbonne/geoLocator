@@ -33,11 +33,19 @@ for dep in jq curl dig; do
 done
 
 ## Browser/link launcher: macOS uses open, Linux uses xdg-open.
+## If the opener is missing, just print the URL.
 if [[ "$(uname)" == "Darwin" ]]; then
   OPENER=open
 else
   OPENER=xdg-open
 fi
+openUrl() {
+  if command -v "$OPENER" >/dev/null; then
+    "$OPENER" "$1"
+  else
+    echo "$1"
+  fi
+}
 
 #Variable to evaluate if letters used in the target address, such as a FQDN.
 targetHasLetters="[a-zA-Z]"
@@ -126,10 +134,10 @@ echo "4) $mxToolbox"
 echo "5) Quit"
 if read -t 10 -r choice; then
   case $choice in
-    1) echo -e "${GREEN}Opening Google Maps${NOCOLOR}" && "$OPENER" "$googleMap" ;;
-    2) echo -e "${GREEN}Opening Virus Total${NOCOLOR}" && "$OPENER" "$virusTotal" ;;
-    3) echo -e "${GREEN}Opening Talos Intelligence${NOCOLOR}" && "$OPENER" "$talosNetwork" ;;
-    4) echo -e "${GREEN}Opening MX Toolbox blacklist${NOCOLOR}" && "$OPENER" "$mxToolbox" ;;
+    1) echo -e "${GREEN}Opening Google Maps${NOCOLOR}" && openUrl "$googleMap" ;;
+    2) echo -e "${GREEN}Opening Virus Total${NOCOLOR}" && openUrl "$virusTotal" ;;
+    3) echo -e "${GREEN}Opening Talos Intelligence${NOCOLOR}" && openUrl "$talosNetwork" ;;
+    4) echo -e "${GREEN}Opening MX Toolbox blacklist${NOCOLOR}" && openUrl "$mxToolbox" ;;
     5) ;;
     *) echo -e "${RED}$choice is not a valid option${NOCOLOR}" ;;
   esac
