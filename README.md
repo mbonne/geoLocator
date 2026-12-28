@@ -20,12 +20,37 @@ Look up the location and owner of a public IP address or hostname from the termi
 
 ## Install
 
+Keep the repo wherever you clone it, and put one bin directory on your `PATH` with a symlink pointing into it. Then `geo` is callable from anywhere, and `git pull` in the repo updates it.
+
+### macOS/Linux
+
+Use `~/.local/bin` (already on `PATH` by default on Ubuntu; add it yourself on macOS):
+
 ```sh
-mkdir -p "$HOME/bin"
-ln -s "/path/to/geoLocator/geo" "$HOME/bin/geo"
+REPO="$HOME/src/geoLocator"   # wherever you cloned it
+mkdir -p "$HOME/.local/bin"
+ln -s "$REPO/geo" "$HOME/.local/bin/geo"
 ```
 
-Make sure `$HOME/bin` is on your `PATH` (add `export PATH="$HOME/bin:$PATH"` to `~/.zshrc` or `~/.bashrc`), then open a new terminal.
+If `~/.local/bin` is not on your `PATH` (macOS, or older Ubuntu), add to `~/.bashrc` or `~/.zshrc`:
+
+```sh
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+### Windows (Git Bash or WSL)
+
+No symlink convention without admin rights, so copy the script into one common bin directory on `PATH`:
+
+```sh
+repo="$HOME/src/geoLocator"    # wherever you cloned it
+bin="$HOME/bin"                # your one common script/bin dir
+
+mkdir -p "$bin"
+cp "$repo/geo" "$bin/geo"
+```
+
+Add `$bin` to your `PATH` (in `~/.bashrc` or `~/.zshrc`), then open a new terminal.
 
 ## Usage
 
