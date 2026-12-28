@@ -41,7 +41,7 @@ else
 fi
 openUrl() {
   if command -v "$OPENER" >/dev/null; then
-    "$OPENER" "$1"
+    "$OPENER" "$1" || echo "$1"
   else
     echo "$1"
   fi
