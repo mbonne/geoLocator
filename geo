@@ -25,9 +25,16 @@ GREEN="\033[1;32m"
 NOCOLOR="\033[0m"
 
 ## Check if you have jq installed. Can do this via $ brew install jq
-if [ ! -f "$(which jq)" ]; then
+if ! command -v jq >/dev/null; then
   echo -e "${RED}*** ERROR: you need to install cli tool jq to run this script ***${NOCOLOR}"
   exit 1
+fi
+
+## Browser/link launcher: macOS uses open, Linux uses xdg-open.
+if [[ "$(uname)" == "Darwin" ]]; then
+  OPENER=open
+else
+  OPENER=xdg-open
 fi
 
 #Variable to evaluate if letters used in the target address, such as a FQDN.
@@ -36,10 +43,10 @@ targetHasLetters="[a-zA-Z]"
 ## Finds WAN IP via dig command using opendns. Captures IP address only.
 if test -z "$1"; then
   ##If $1 is empty, will set your current WAN IP with dig - @resolver1.opendns.com or @208.67.222.220
-  wanIP=$(/usr/bin/dig +short myip.opendns.com @208.67.222.220)
+  wanIP=$(dig +short myip.opendns.com @208.67.222.220)
 elif [[ $1 =~ $targetHasLetters ]]; then
   ##Elif a hostname used. Find IP address by doing a lookup on the A record.
-  domainName=$(/usr/bin/dig "$1" +short @208.67.222.220)
+  domainName=$(dig "$1" +short @208.67.222.220)
   wanIP=$(echo -e "$domainName" | head -1)
   if [[ -z $wanIP ]]; then
     echo -e "${RED}*** Error: $1 - Could not be resolved by 208.67.222.220 ***${NOCOLOR}" && exit 1
@@ -55,9 +62,12 @@ fi
 ## I have no affiliate to freegeoip.app and this script will break if website is down.
 ## ipJson=$(curl -s -X GET https://freegeoip.app/json/"$wanIP") 
 
-ipJson=$(curl -s -X GET https://ipinfo.io/"$wanIP") 
+ipJson=$(curl -s --max-time 10 "https://ipinfo.io/$wanIP")
 
-if echo -e "$ipJson" | grep "error" &> /dev/null; then
+if [ -z "$ipJson" ]; then
+  echo -e "${RED}*** ERROR: no response from ipinfo.io (network down or rate limited) ***${NOCOLOR}"
+  exit 1
+elif echo "$ipJson" | grep -q "error"; then
   echo -e "${RED}"
   echo -e "$ipJson" | jq -r .error
   echo -e "${NOCOLOR}INFO: Make sure to enter a valid public IP address.\nRun command on its own to use your current WAN IP address."
@@ -101,11 +111,9 @@ fi
 
 ##Create a couple more variables:
 googleMap="https://www.google.com/maps/search/?api=1&query=$latitudeLongitude&z=13"
-#googleMap="https://www.google.com/maps/search/?api=1&query=$latitude,$longitude&z=13"
-#googleMap="https://maps.google.com/?ie=UTF8&hq=&ll=$longitude,$latitude&z=13"
-virusTotal="https://www.virustotal.com/gui/ip-address/$1"
-talosNetwork="https://talosintelligence.com/reputation_center/lookup?search=$1"
-mxToolbox="https://mxtoolbox.com/SuperTool.aspx?action=blacklist%3a$1&run=toolpage"
+virusTotal="https://www.virustotal.com/gui/ip-address/$wanIP"
+talosNetwork="https://talosintelligence.com/reputation_center/lookup?search=$wanIP"
+mxToolbox="https://mxtoolbox.com/SuperTool.aspx?action=blacklist%3a$wanIP&run=toolpage"
 
 ##Display the interactive menu:
 ##https://askubuntu.com/questions/1705/how-can-i-create-a-select-menu-in-a-shell-script
@@ -115,19 +123,19 @@ select opt in "${options[@]}"
 do
   case $opt in
     "$googleMap")
-      echo -e "${GREEN}Opening Google Maps${NOCOLOR}" && open "$googleMap"
+      echo -e "${GREEN}Opening Google Maps${NOCOLOR}" && "$OPENER" "$googleMap"
       break
       ;;
     "$virusTotal")
-      echo -e "${GREEN}Opening Virus Total${NOCOLOR}" && open "$virusTotal"
+      echo -e "${GREEN}Opening Virus Total${NOCOLOR}" && "$OPENER" "$virusTotal"
       break
       ;;
       "$talosNetwork")
-      echo -e "${GREEN}Opening Talos Intelligence${NOCOLOR}" && open "$talosNetwork"
+      echo -e "${GREEN}Opening Talos Intelligence${NOCOLOR}" && "$OPENER" "$talosNetwork"
       break
       ;;
       "$mxToolbox")
-      echo -e "${GREEN}Opening MX Toolbox blacklist${NOCOLOR}" && open "$mxToolbox"
+      echo -e "${GREEN}Opening MX Toolbox blacklist${NOCOLOR}" && "$OPENER" "$mxToolbox"
       break
       ;;
     "Quit")

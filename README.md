@@ -14,7 +14,7 @@ Look up the location and owner of a public IP address or hostname from the termi
 
 ## Requirements
 
-- macOS (uses `open` to launch links)
+- macOS or Linux (macOS uses `open`, Linux uses `xdg-open` to launch links)
 - bash, `curl`, `dig`
 - [`jq`](https://jqlang.github.io/jq/): `brew install jq`
 
