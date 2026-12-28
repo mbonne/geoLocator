@@ -4,6 +4,8 @@ Look up the location and owner of a public IP address or hostname from the termi
 
 `geo` queries [ipinfo.io](https://ipinfo.io) and prints the city, region, country, time zone, organisation and reverse DNS for an address. With no argument it looks up your own public IP (found via the OpenDNS resolver). It then offers links to open the result in Google Maps, VirusTotal, Cisco Talos and MXToolbox.
 
+Two scripts ship in this repo: `geo` (bash, macOS/Linux) and `geo.ps1` (PowerShell, Windows — uses ip-api.com and `nslookup`).
+
 ## Features
 
 | Area | Detail |
@@ -14,9 +16,14 @@ Look up the location and owner of a public IP address or hostname from the termi
 
 ## Requirements
 
-- macOS or Linux (macOS uses `open`, Linux uses `xdg-open` to launch links)
+**macOS/Linux (`geo`)**
 - bash, `curl`, `dig`
 - [`jq`](https://jqlang.github.io/jq/): `brew install jq`
+- macOS uses `open`, Linux uses `xdg-open` to launch links (falls back to printing the URL if neither is available)
+
+**Windows (`geo.ps1`)**
+- PowerShell 5.1 or later
+- No extra dependencies; uses `nslookup`, `Invoke-RestMethod` and `Start-Process`
 
 ## Install
 
@@ -38,13 +45,34 @@ If `~/.local/bin` is not on your `PATH` (macOS, or older Ubuntu), add to `~/.bas
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
-### Windows (Git Bash or WSL)
+### Windows (PowerShell)
 
 No symlink convention without admin rights, so copy the script into one common bin directory on `PATH`:
 
+```powershell
+$repo = "$HOME\src\geoLocator"    # wherever you cloned it
+$bin  = "$HOME\bin"                # your one common script/bin dir
+
+New-Item -ItemType Directory -Force -Path $bin | Out-Null
+Copy-Item "$repo\geo.ps1" -Destination $bin -Force
+```
+
+Add `$bin` to your user `PATH` once:
+
+```powershell
+[Environment]::SetEnvironmentVariable(
+    "Path", "$([Environment]::GetEnvironmentVariable('Path', 'User'));$bin", "User")
+```
+
+Open a new terminal, then call `geo 8.8.8.8` from anywhere.
+
+### Windows (Git Bash or WSL)
+
+Copy the bash script instead:
+
 ```sh
-repo="$HOME/src/geoLocator"    # wherever you cloned it
-bin="$HOME/bin"                # your one common script/bin dir
+repo="$HOME/src/geoLocator"
+bin="$HOME/bin"
 
 mkdir -p "$bin"
 cp "$repo/geo" "$bin/geo"
@@ -60,7 +88,7 @@ geo 8.8.8.8    # a specific IP
 geo example.com
 ```
 
-Type a number from the menu to open that link, or choose Quit.
+Type a number from the menu to open that link, or choose Quit. The menu quits automatically after 10 seconds of no input (both `geo` and `geo.ps1`).
 
 ## Example
 
