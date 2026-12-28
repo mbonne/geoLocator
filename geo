@@ -24,11 +24,13 @@ RED="\033[1;31m"
 GREEN="\033[1;32m"
 NOCOLOR="\033[0m"
 
-## Check if you have jq installed. Can do this via $ brew install jq
-if ! command -v jq >/dev/null; then
-  echo -e "${RED}*** ERROR: you need to install cli tool jq to run this script ***${NOCOLOR}"
-  exit 1
-fi
+## Check required cli tools. Install: jq (brew/apt), curl (brew/apt), dig (bind-utils/dnsutils).
+for dep in jq curl dig; do
+  if ! command -v "$dep" >/dev/null; then
+    echo -e "${RED}*** ERROR: missing required tool: $dep ***${NOCOLOR}"
+    exit 1
+  fi
+done
 
 ## Browser/link launcher: macOS uses open, Linux uses xdg-open.
 if [[ "$(uname)" == "Darwin" ]]; then
