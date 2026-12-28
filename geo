@@ -54,6 +54,7 @@ targetHasLetters="[a-zA-Z]"
 if test -z "$1"; then
   ##If $1 is empty, will set your current WAN IP with dig - @resolver1.opendns.com or @208.67.222.220
   wanIP=$(dig +short myip.opendns.com @208.67.222.220)
+  echo -e "${GREEN}No host targeted, using your current WAN IP: $wanIP${NOCOLOR}"
 elif [[ $1 =~ $targetHasLetters ]]; then
   ##Elif a hostname used. Find IP address by doing a lookup on the A record.
   domainName=$(dig "$1" +short @208.67.222.220)
@@ -126,7 +127,7 @@ talosNetwork="https://talosintelligence.com/reputation_center/lookup?search=$wan
 mxToolbox="https://mxtoolbox.com/SuperTool.aspx?action=blacklist%3a$wanIP&run=toolpage"
 
 ##Display the interactive menu with a 10 second timeout:
-echo "Type Number to open Website (quits after 10s):"
+echo -e "${GREEN}Type Number to open Website (quits after 10s):${NOCOLOR}"
 echo "1) $googleMap"
 echo "2) $virusTotal"
 echo "3) $talosNetwork"
