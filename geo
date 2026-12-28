@@ -117,35 +117,23 @@ virusTotal="https://www.virustotal.com/gui/ip-address/$wanIP"
 talosNetwork="https://talosintelligence.com/reputation_center/lookup?search=$wanIP"
 mxToolbox="https://mxtoolbox.com/SuperTool.aspx?action=blacklist%3a$wanIP&run=toolpage"
 
-##Display the interactive menu:
-##https://askubuntu.com/questions/1705/how-can-i-create-a-select-menu-in-a-shell-script
-PS3="Type Number to open Website: "
-options=("$googleMap" "$virusTotal" "$talosNetwork" "$mxToolbox" "Quit")
-select opt in "${options[@]}"
-do
-  case $opt in
-    "$googleMap")
-      echo -e "${GREEN}Opening Google Maps${NOCOLOR}" && "$OPENER" "$googleMap"
-      break
-      ;;
-    "$virusTotal")
-      echo -e "${GREEN}Opening Virus Total${NOCOLOR}" && "$OPENER" "$virusTotal"
-      break
-      ;;
-      "$talosNetwork")
-      echo -e "${GREEN}Opening Talos Intelligence${NOCOLOR}" && "$OPENER" "$talosNetwork"
-      break
-      ;;
-      "$mxToolbox")
-      echo -e "${GREEN}Opening MX Toolbox blacklist${NOCOLOR}" && "$OPENER" "$mxToolbox"
-      break
-      ;;
-    "Quit")
-      break
-      ;;
-    *) echo -e "${RED}$REPLY is not a valid option${NOCOLOR}";;
+##Display the interactive menu with a 10 second timeout:
+echo "Type Number to open Website (quits after 10s):"
+echo "1) $googleMap"
+echo "2) $virusTotal"
+echo "3) $talosNetwork"
+echo "4) $mxToolbox"
+echo "5) Quit"
+if read -t 10 -r choice; then
+  case $choice in
+    1) echo -e "${GREEN}Opening Google Maps${NOCOLOR}" && "$OPENER" "$googleMap" ;;
+    2) echo -e "${GREEN}Opening Virus Total${NOCOLOR}" && "$OPENER" "$virusTotal" ;;
+    3) echo -e "${GREEN}Opening Talos Intelligence${NOCOLOR}" && "$OPENER" "$talosNetwork" ;;
+    4) echo -e "${GREEN}Opening MX Toolbox blacklist${NOCOLOR}" && "$OPENER" "$mxToolbox" ;;
+    5) ;;
+    *) echo -e "${RED}$choice is not a valid option${NOCOLOR}" ;;
   esac
-done
+fi
 
 
 exit $?
